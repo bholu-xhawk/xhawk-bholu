@@ -7,7 +7,7 @@ const usdFormatter = new Intl.NumberFormat("en-US", {
 });
 
 export function formatCents(cents) {
-  return usdFormatter.format(cents / 100);
+  return usdFormatter.format((Object.is(cents, -0) ? 0 : cents) / 100);
 }
 
 // Splits a total into n equal parts; the parts must add up to the total.
