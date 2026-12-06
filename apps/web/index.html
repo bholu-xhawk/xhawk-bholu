@@ -4,6 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Vite React App</title>
+    <script>
+      (() => {
+        const storageKey = 'app-theme';
+        const darkTheme = 'dark';
+        const lightTheme = 'light';
+
+        try {
+          const storedTheme = window.localStorage.getItem(storageKey);
+          const resolvedTheme =
+            storedTheme === darkTheme || storedTheme === lightTheme
+              ? storedTheme
+              : window.matchMedia?.('(prefers-color-scheme: dark)').matches
+                ? darkTheme
+                : lightTheme;
+
+          document.documentElement.classList.toggle(darkTheme, resolvedTheme === darkTheme);
+          document.documentElement.style.colorScheme = resolvedTheme;
+        } catch {
+          document.documentElement.classList.remove(darkTheme);
+          document.documentElement.style.colorScheme = lightTheme;
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
