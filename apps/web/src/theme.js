@@ -16,7 +16,15 @@ function getDocument() {
   return typeof document === 'undefined' ? undefined : document;
 }
 
-export function getStoredTheme(storage = getWindow()?.localStorage) {
+function getLocalStorage() {
+  try {
+    return getWindow()?.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+export function getStoredTheme(storage = getLocalStorage()) {
   try {
     const storedTheme = storage?.getItem(THEME_STORAGE_KEY);
     return isTheme(storedTheme) ? storedTheme : null;
@@ -27,13 +35,18 @@ export function getStoredTheme(storage = getWindow()?.localStorage) {
 
 export function getSystemTheme(currentWindow = getWindow()) {
   try {
-    return currentWindow?.matchMedia?.(DARK_QUERY)?.matches ? DARK_THEME : LIGHT_THEME;
+    return currentWindow?.matchMedia?.(DARK_QUERY)?.matches
+      ? DARK_THEME
+      : LIGHT_THEME;
   } catch {
     return LIGHT_THEME;
   }
 }
 
-export function resolveTheme({ storage = getWindow()?.localStorage, currentWindow = getWindow() } = {}) {
+export function resolveTheme({
+  storage = getLocalStorage(),
+  currentWindow = getWindow(),
+} = {}) {
   return getStoredTheme(storage) ?? getSystemTheme(currentWindow);
 }
 
@@ -50,7 +63,7 @@ export function applyTheme(theme, currentDocument = getDocument()) {
   return nextTheme;
 }
 
-export function persistTheme(theme, storage = getWindow()?.localStorage) {
+export function persistTheme(theme, storage = getLocalStorage()) {
   if (!isTheme(theme)) {
     return false;
   }
@@ -70,7 +83,7 @@ export function initializeTheme(options) {
 
 export function subscribeToSystemThemeChange(
   onThemeChange,
-  { storage = getWindow()?.localStorage, currentWindow = getWindow() } = {}
+  { storage = getLocalStorage(), currentWindow = getWindow() } = {}
 ) {
   if (getStoredTheme(storage) || typeof onThemeChange !== 'function') {
     return () => {};

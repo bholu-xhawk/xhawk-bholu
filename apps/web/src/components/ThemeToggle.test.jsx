@@ -71,10 +71,9 @@ describe('ThemeToggle', () => {
     render(<ThemeToggle />);
 
     expectDarkRoot();
-    expect(screen.getByRole('button', { name: /switch to light mode/i })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
+    expect(
+      screen.getByRole('button', { name: /switch to light mode/i })
+    ).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('uses a stored explicit light choice before a dark system preference', () => {
@@ -84,10 +83,9 @@ describe('ThemeToggle', () => {
     render(<ThemeToggle />);
 
     expectLightRoot();
-    expect(screen.getByRole('button', { name: /switch to dark mode/i })).toHaveAttribute(
-      'aria-pressed',
-      'false'
-    );
+    expect(
+      screen.getByRole('button', { name: /switch to dark mode/i })
+    ).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('defaults to dark when the system prefers dark and no choice is stored', () => {
@@ -117,19 +115,19 @@ describe('ThemeToggle', () => {
 
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
     expectDarkRoot();
-    expect(screen.getByRole('button', { name: /switch to light mode/i })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
+    expect(
+      screen.getByRole('button', { name: /switch to light mode/i })
+    ).toHaveAttribute('aria-pressed', 'true');
 
-    fireEvent.click(screen.getByRole('button', { name: /switch to light mode/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /switch to light mode/i })
+    );
 
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
     expectLightRoot();
-    expect(screen.getByRole('button', { name: /switch to dark mode/i })).toHaveAttribute(
-      'aria-pressed',
-      'false'
-    );
+    expect(
+      screen.getByRole('button', { name: /switch to dark mode/i })
+    ).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('follows system preference changes only until the user chooses explicitly', () => {
@@ -143,12 +141,13 @@ describe('ThemeToggle', () => {
     });
 
     expectDarkRoot();
-    expect(screen.getByRole('button', { name: /switch to light mode/i })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
+    expect(
+      screen.getByRole('button', { name: /switch to light mode/i })
+    ).toHaveAttribute('aria-pressed', 'true');
 
-    fireEvent.click(screen.getByRole('button', { name: /switch to light mode/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /switch to light mode/i })
+    );
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
     expectLightRoot();
 
@@ -157,10 +156,27 @@ describe('ThemeToggle', () => {
     });
 
     expectLightRoot();
-    expect(screen.getByRole('button', { name: /switch to dark mode/i })).toHaveAttribute(
-      'aria-pressed',
-      'false'
+    expect(
+      screen.getByRole('button', { name: /switch to dark mode/i })
+    ).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('falls back safely when localStorage access is blocked', () => {
+    jest.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('blocked storage', 'SecurityError');
+    });
+
+    expect(() => render(<ThemeToggle />)).not.toThrow();
+    expectLightRoot();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /switch to dark mode/i })
     );
+
+    expectDarkRoot();
+    expect(
+      screen.getByRole('button', { name: /switch to light mode/i })
+    ).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('falls back safely when storage and media APIs fail', () => {
@@ -177,12 +193,13 @@ describe('ThemeToggle', () => {
     expect(() => render(<ThemeToggle />)).not.toThrow();
     expectLightRoot();
 
-    fireEvent.click(screen.getByRole('button', { name: /switch to dark mode/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /switch to dark mode/i })
+    );
 
     expectDarkRoot();
-    expect(screen.getByRole('button', { name: /switch to light mode/i })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
+    expect(
+      screen.getByRole('button', { name: /switch to light mode/i })
+    ).toHaveAttribute('aria-pressed', 'true');
   });
 });
