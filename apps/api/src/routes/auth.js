@@ -3,6 +3,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { z } = require('zod');
 const prisma = require('../prisma');
+const { countRoute } = require('../middleware/requestStats');
 
 const router = express.Router();
 
@@ -17,7 +18,7 @@ const loginSchema = z.object({
   password: z.string().min(1),
 });
 
-router.post('/auth/signup', async (req, res) => {
+router.post('/auth/signup', countRoute('POST /api/auth/signup'), async (req, res) => {
   const parse = signupSchema.safeParse(req.body);
   if (!parse.success) {
     return res.status(422).json({ error: 'Invalid input', details: parse.error.flatten() });
@@ -41,7 +42,7 @@ router.post('/auth/signup', async (req, res) => {
   }
 });
 
-router.post('/auth/login', async (req, res) => {
+router.post('/auth/login', countRoute('POST /api/auth/login'), async (req, res) => {
   const parse = loginSchema.safeParse(req.body);
   if (!parse.success) {
     return res.status(422).json({ error: 'Invalid input', details: parse.error.flatten() });
