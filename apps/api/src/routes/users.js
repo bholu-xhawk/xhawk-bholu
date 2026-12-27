@@ -2,6 +2,7 @@ const express = require('express');
 const { z } = require('zod');
 const prisma = require('../prisma');
 const auth = require('../middleware/auth');
+const { countRoute } = require('../middleware/requestStats');
 
 const router = express.Router();
 
@@ -17,9 +18,7 @@ const updateUserSchema = z.object({
   password: z.string().min(8).optional(),
 });
 
-router.use(auth);
-
-router.get('/users', async (req, res) => {
+router.get('/users', countRoute('GET /api/users'), auth, async (req, res) => {
   const users = await prisma.user.findMany({
     select: { id: true, email: true, name: true, createdAt: true, updatedAt: true },
     orderBy: { id: 'asc' },
@@ -27,7 +26,7 @@ router.get('/users', async (req, res) => {
   res.json(users);
 });
 
-router.get('/users/:id', async (req, res) => {
+router.get('/users/:id', countRoute('GET /api/users/:id'), auth, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'Invalid id' });
   const user = await prisma.user.findUnique({
@@ -38,7 +37,7 @@ router.get('/users/:id', async (req, res) => {
   res.json(user);
 });
 
-router.post('/users', async (req, res) => {
+router.post('/users', countRoute('POST /api/users'), auth, async (req, res) => {
   const parse = createUserSchema.safeParse(req.body);
   if (!parse.success) return res.status(422).json({ error: 'Invalid input', details: parse.error.flatten() });
   const { email, name, password } = parse.data;
@@ -57,7 +56,7 @@ router.post('/users', async (req, res) => {
   }
 });
 
-router.put('/users/:id', async (req, res) => {
+router.put('/users/:id', countRoute('PUT /api/users/:id'), auth, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'Invalid id' });
   const parse = updateUserSchema.safeParse(req.body);
@@ -85,7 +84,7 @@ router.put('/users/:id', async (req, res) => {
   }
 });
 
-router.delete('/users/:id', async (req, res) => {
+router.delete('/users/:id', countRoute('DELETE /api/users/:id'), auth, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'Invalid id' });
   try {
