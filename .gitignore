@@ -1,9 +1,12 @@
 # Node dependencies
 node_modules/
+apps/*/package-lock.json
+pnpm-lock.yaml
 
 # Build and dist outputs
 dist/
 coverage/
+apps/api/prisma/*.db*
 
 # Env files
 .env
