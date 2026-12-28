@@ -4,6 +4,8 @@ node_modules/
 # Build and dist outputs
 dist/
 coverage/
+apps/api/prisma/*.db
+apps/api/prisma/*.db-journal
 
 # Env files
 .env
