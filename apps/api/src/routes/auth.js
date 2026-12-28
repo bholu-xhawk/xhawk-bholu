@@ -24,11 +24,6 @@ router.post('/auth/signup', async (req, res) => {
   }
   const { email, password, name } = parse.data;
 
-  const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) {
-    return res.status(422).json({ error: 'Email already in use' });
-  }
-
   try {
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await prisma.user.create({
@@ -37,6 +32,7 @@ router.post('/auth/signup', async (req, res) => {
     });
     return res.status(201).json(user);
   } catch (err) {
+    if (err.code === 'P2002') return res.status(422).json({ error: 'Email already in use' });
     return res.status(500).json({ error: 'Failed to create user' });
   }
 });

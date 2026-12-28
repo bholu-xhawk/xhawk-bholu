@@ -1,5 +1,8 @@
 const { PrismaClient } = require('@prisma/client');
 
-const prisma = new PrismaClient();
+if (!global.__workspacePrisma) {
+  const log = process.env.PRISMA_QUERY_LOG === 'true' ? [{ emit: 'event', level: 'query' }] : [];
+  global.__workspacePrisma = new PrismaClient({ log });
+}
 
-module.exports = prisma;
+module.exports = global.__workspacePrisma;

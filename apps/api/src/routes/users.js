@@ -1,4 +1,5 @@
 const express = require('express');
+const bcrypt = require('bcrypt');
 const { z } = require('zod');
 const prisma = require('../prisma');
 const auth = require('../middleware/auth');
@@ -43,9 +44,6 @@ router.post('/users', async (req, res) => {
   if (!parse.success) return res.status(422).json({ error: 'Invalid input', details: parse.error.flatten() });
   const { email, name, password } = parse.data;
   try {
-    const existing = await prisma.user.findUnique({ where: { email } });
-    if (existing) return res.status(422).json({ error: 'Email already in use' });
-    const bcrypt = require('bcrypt');
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await prisma.user.create({
       data: { email, name, passwordHash },
@@ -53,6 +51,7 @@ router.post('/users', async (req, res) => {
     });
     res.status(201).json(user);
   } catch (err) {
+    if (err.code === 'P2002') return res.status(422).json({ error: 'Email already in use' });
     res.status(500).json({ error: 'Failed to create user' });
   }
 });
@@ -68,7 +67,6 @@ router.put('/users/:id', async (req, res) => {
   if (email !== undefined) data.email = email;
   if (name !== undefined) data.name = name;
   if (password !== undefined) {
-    const bcrypt = require('bcrypt');
     data.passwordHash = await bcrypt.hash(password, 10);
   }
   try {

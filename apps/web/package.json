@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "lint": "eslint \"src/**/*.{js,jsx}\"",
     "format": "prettier --write \"**/*.{js,jsx,css,html,json,md}\"",
-    "test": "jest"
+    "test": "jest",
+    "build:budget": "vite build && node scripts/check-bundle-budget.mjs"
   },
   "dependencies": {
     "react": "^18.2.0",
