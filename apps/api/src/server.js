@@ -1,11 +1,13 @@
 require('dotenv').config();
 const express = require('express');
+const compression = require('compression');
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
 
 const app = express();
 
 app.use(express.json());
+app.use(compression({ threshold: 1024 }));
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });

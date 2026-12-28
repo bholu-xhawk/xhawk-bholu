@@ -1,7 +1,16 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Link, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home.jsx';
-import About from './pages/About.jsx';
+
+const About = React.lazy(() => import('./pages/About.jsx'));
+
+function RouteFallback() {
+  return (
+    <div role="status" aria-live="polite">
+      Loading About…
+    </div>
+  );
+}
 
 export default function App() {
   return (
@@ -19,7 +28,14 @@ export default function App() {
       <main className="p-6">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
+          <Route
+            path="/about"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <About />
+              </Suspense>
+            }
+          />
         </Routes>
       </main>
     </div>
